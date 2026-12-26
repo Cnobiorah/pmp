@@ -1,114 +1,47 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sitebook</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sitebook: project updates your clients can follow</title>
+<meta name="description" content="Project management and client portal for architecture, interior design and construction firms in Nigeria.">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#fff;--card:#fff;--ink:#161616;--mute:#555;--line:#161616;--go:#161616;--on:#fff;color-scheme:light}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,Arial,sans-serif}
-main{max-width:44rem;margin:0 auto;padding:3rem 1.25rem}h1{font-weight:800;font-size:2rem;line-height:1.15;margin:0 0 1.5rem}h2{font-size:1.1rem;margin:2.5rem 0 .75rem}
-p{color:var(--mute)}label{display:block;font-weight:600;margin-bottom:1rem}
-input{display:block;width:100%;margin-top:.3rem;padding:.7rem;font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:3px}
-button{font:inherit;font-weight:600;cursor:pointer;background:var(--go);color:var(--on);border:0;border-radius:3px;padding:.75rem 1.25rem}
-button.link{background:none;color:var(--ink);text-decoration:underline;padding:.75rem 0;margin-right:1.25rem}button:disabled{opacity:.5}
-.block{border:2px solid var(--line);background:var(--card)}.block>div{padding:1rem;border-top:1px solid var(--line)}.block>div:first-child{border:0}
-.block img{max-height:56px;max-width:60%;display:block;margin-bottom:.5rem}#msg{position:sticky;bottom:0;background:var(--bg);min-height:1.5em;font-weight:600}
-select{display:block;width:100%;margin-top:.3rem;padding:.7rem;font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line)}
-.inline{font-weight:400}.inline input{display:inline;width:auto}.row{display:block;width:100%;text-align:left;background:var(--card);color:var(--ink);border:1px solid var(--line);padding:1rem;margin:0 0 .6rem}
-.row>b,.row>span,.row>progress{display:block}.row img{max-width:100%;margin-top:.5rem}progress{width:100%}a{color:var(--ink)}
-</style></head><body><main><div id="app">Loading…</div><p id="msg" role="status"></p></main>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="dashboards.js"></script>
-<script>
-// Fill in from Supabase > Project Settings > API. Never put the service_role or secret key here.
-const SUPABASE_URL = 'https://pqcjzohcityehtmrztxn.supabase.co', SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBxY2p6b2hjaXR5ZWh0bXJ6dHhuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgyNzM2NzksImV4cCI6MjExMzg0OTY3OX0.YogAp9CQBe4bl9b1kZlgaW2RFyM8hWEuKWPP5Z-7TV4', NAME = 'Sitebook';
-const app = document.getElementById('app'), msg = document.getElementById('msg');
-const esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
-const say = t => msg.textContent = t || '';
-const field = (label, name, type = 'text', extra = '') => `<label>${label}<input name="${name}" type="${type}" ${extra}></label>`;
-let sb, user, recovering = false;
-
-function form(el, fn) {
-  el.onsubmit = async e => {
-    e.preventDefault(); const b = el.querySelector('button'); b.disabled = true; say('Working…');
-    try { await fn(el.elements); } catch (x) { say(x.message); }
-    b.disabled = false;
-  };
-}
-const ok = r => { if (r.error) throw r.error; return r.data; };
-const here = () => location.origin + location.pathname;
-
-function auth(mode = 'in') {
-  say(); const up = mode === 'up', reset = mode === 'reset';
-  app.innerHTML = `<h1>${up ? 'Create your account' : reset ? 'Reset your password' : 'Sign in to ' + NAME}</h1><form>
-    ${up ? field('Your name', 'name', 'text', 'required') : ''}${field('Email', 'email', 'email', 'required')}
-    ${reset ? '' : field('Password', 'pw', 'password', 'required minlength="8"')}
-    <button>${up ? 'Create account' : reset ? 'Send reset link' : 'Sign in'}</button></form>
-    ${mode === 'in' ? '<button class="link" data-m="up">Create an account</button><button class="link" data-m="reset">Forgot password?</button>' : '<button class="link" data-m="in">Back to sign in</button>'}`;
-  app.querySelectorAll('[data-m]').forEach(b => b.onclick = () => auth(b.dataset.m));
-  form(app.querySelector('form'), async f => {
-    const email = f.email.value.trim();
-    if (reset) { ok(await sb.auth.resetPasswordForEmail(email, { redirectTo: here() })); return say('Check your email for the reset link.'); }
-    if (up) {
-      const d = ok(await sb.auth.signUp({ email, password: f.pw.value, options: { data: { full_name: f.name.value.trim() }, emailRedirectTo: here() } }));
-      if (!d.session) return say('Check your email to confirm your account, then sign in.');
-    } else ok(await sb.auth.signInWithPassword({ email, password: f.pw.value }));
-    say(); await home();
-  });
-}
-
-function newPassword() {
-  app.innerHTML = `<h1>Choose a new password</h1><form>${field('New password', 'pw', 'password', 'required minlength="8"')}<button>Save password</button></form>`;
-  form(app.querySelector('form'), async f => { ok(await sb.auth.updateUser({ password: f.pw.value })); recovering = false; say('Password saved.'); await home(); });
-}
-
-async function uploadLogo(company, file) {
-  if (!['image/png', 'image/jpeg', 'image/webp'].includes(file.type) || file.size > 1e6) throw Error('Use a PNG, JPG or WebP logo under 1 MB.');
-  const path = `${company}/logo-${Date.now()}.${file.type.split('/')[1]}`;
-  ok(await sb.storage.from('logos').upload(path, file));
-  ok(await sb.from('companies').update({ logo_path: path }).eq('id', company));
-}
-
-async function home(pick) {
-  user = ok(await sb.auth.getSession()).session?.user;
-  if (!user) return auth();
-  const mine = ok(await sb.from('memberships').select('role,companies(id,name,logo_path,subscriptions(plan_id,status,paid_until))').eq('user_id', user.id));
-  const m = mine.find(x => x.companies.id === pick) || mine[0];
-  let top = '<h1>Set up your workspace</h1>';
-  if (m) {
-    const c = m.companies, s = c.subscriptions;
-    const days = s ? Math.ceil((new Date(s.paid_until) - Date.now()) / 864e5) : 0;
-    const plan = !s ? '' : days <= 0 || s.status === 'cancelled' ? 'Subscription ended. Your records are read-only.'
-      : `${s.plan_id[0].toUpperCase() + s.plan_id.slice(1)} plan, ${s.status === 'trialing' ? 'free trial' : 'paid'}, ${days} day${days === 1 ? '' : 's'} left`;
-    top = `<div class="block"><div>${c.logo_path ? `<img alt="" src="${esc(sb.storage.from('logos').getPublicUrl(c.logo_path).data.publicUrl)}">` : ''}<h1 style="margin:0">${esc(c.name)}</h1></div>
-      <div>You are signed in as ${m.role === 'admin' ? 'an admin' : m.role === 'staff' ? 'staff' : 'a client'}</div>${plan ? `<div>${plan}</div>` : ''}</div>
-      ${mine.length > 1 ? '<p>' + mine.map(x => `<button class="link" data-c="${x.companies.id}">${esc(x.companies.name)}</button>`).join('') + '</p>' : ''}
-      ${m.role === 'admin' ? '<h2>Company logo</h2><input type="file" id="logo" accept="image/png,image/jpeg,image/webp" aria-label="Company logo">' : ''}`;
-  }
-  const manages = mine.some(x => x.role === 'admin');
-  app.innerHTML = `${top}<div id="dash"></div><div id="platform"></div>
-    ${manages ? '' : `<h2>Create your company</h2><p>Starts a 14-day free trial.</p><form id="new">${field('Company name', 'name', 'text', 'required maxlength="80"')}${field('Logo (optional)', 'logo', 'file', 'accept="image/png,image/jpeg,image/webp"')}<button>Create company</button></form>`}
-    <h2>Join with an invite code</h2><form id="join">${field('Invite code', 'code', 'text', 'required autocomplete="off"')}<button>Join company</button></form>
-    <button class="link" id="out">Sign out</button>`;
-  platform(document.getElementById('platform'));
-  if (m) dashboard(m, document.getElementById('dash')).catch(x => say(x.message));
-  app.querySelectorAll('[data-c]').forEach(b => b.onclick = () => home(b.dataset.c));
-  document.getElementById('out').onclick = async () => { await sb.auth.signOut(); auth(); };
-  const logo = document.getElementById('logo');
-  if (logo) logo.onchange = async () => { try { say('Uploading…'); await uploadLogo(m.companies.id, logo.files[0]); say(); await home(m.companies.id); } catch (x) { say(x.message); } };
-  const make = document.getElementById('new');
-  if (make) form(make, async f => {
-    const id = ok(await sb.rpc('create_company', { p_name: f.name.value.trim() }));
-    let note = 'Company created.';
-    if (f.logo.files[0]) try { await uploadLogo(id, f.logo.files[0]); } catch (x) { note += ' Logo not saved: ' + x.message; }
-    await home(id); say(note);
-  });
-  form(document.getElementById('join'), async f => { const id = ok(await sb.rpc('redeem_invite', { p_code: f.code.value })); await home(id); say('You have joined.'); });
-}
-
-if (SUPABASE_URL.startsWith('YOUR')) app.innerHTML = '<h1>Connect your database</h1><p>Open this file and fill in the Supabase URL and anon key.</p>';
-else if (!window.supabase) app.textContent = 'Could not load. Check your connection and refresh.';
-else {
-  sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-  sb.auth.onAuthStateChange(event => { if (event === 'PASSWORD_RECOVERY') { recovering = true; setTimeout(newPassword); } });
-  sb.auth.getSession().then(() => setTimeout(() => recovering || home().catch(x => say(x.message))));
-}
-</script></body></html>
+*{box-sizing:border-box}body{margin:0;background:#fff;color:#161616;font:17px/1.6 Archivo,Arial,sans-serif;color-scheme:light}
+.w{max-width:66rem;margin:0 auto;padding:0 1.25rem}a{color:inherit}
+header .w{display:flex;justify-content:space-between;align-items:center;padding-top:1.25rem;padding-bottom:1.25rem}header b{font-size:1.3rem;font-weight:800}
+.btn{display:inline-block;background:#161616;color:#fff;padding:.7rem 1.3rem;text-decoration:none;font-weight:600;border:2px solid #161616}.alt{background:#fff;color:#161616}
+h1{font-size:clamp(2.3rem,6vw,4rem);line-height:1.05;font-weight:800;margin:0 0 1rem;max-width:16ch}h2{font-size:1.8rem;line-height:1.2;margin:0 0 1.5rem}h3{margin:0 0 .25rem;font-size:1.1rem}
+section{padding:3.5rem 0}p{margin:0 0 1rem;max-width:60ch;color:#444}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(15rem,1fr));gap:2rem}
+.sheet{border:2px solid #161616;margin-top:2.5rem}.sheet div{display:grid;grid-template-columns:2fr 1fr 1.5fr;gap:1rem;padding:.8rem 1rem;border-top:1px solid #161616;font-size:.95rem}.sheet div:first-child{border:0;font-weight:800}
+.plans>div{border:2px solid #161616;padding:1.5rem}.price{font-size:2rem;font-weight:800;color:#161616}
+details{border-top:1px solid #161616;padding:1rem 0}summary{font-weight:600;cursor:pointer}footer{border-top:2px solid #161616;padding:2rem 0}
+</style></head><body>
+<header><div class="w"><b>Sitebook</b><a href="app.html">Sign in</a></div></header>
+<main class="w">
+<section><h1>Show clients progress without chasing your site team</h1>
+<p>Sitebook keeps projects, site photos, documents and client updates in one place, for architecture, interior design and construction firms.</p>
+<a class="btn" href="app.html#signup">Start free trial</a> <a class="btn alt" href="#pricing">See prices</a>
+<div class="sheet" role="img" aria-label="Example project list showing stage, progress and approvals">
+<div><span>Example project</span><span>Progress</span><span>Status</span></div>
+<div><span>Duplex, Port Harcourt</span><span>65%</span><span>Update needs approval</span></div>
+<div><span>Office fit-out, Lagos</span><span>30%</span><span>Concept stage</span></div>
+<div><span>Retail block, Owerri</span><span>90%</span><span>Delivery stage</span></div></div></section>
+<section><h2>Stop piecing projects together from chat threads</h2><div class="cols">
+<div><h3>See every project</h3><p>Stages, progress, milestones and overdue work on one dashboard.</p></div>
+<div><h3>Approve before clients see</h3><p>Site photos and notes stay private until a manager approves them.</p></div>
+<div><h3>Keep documents together</h3><p>Choose which files your client can open, and message them on the project.</p></div></div></section>
+<section><h2>One login for each role</h2><div class="cols">
+<div><h3>Admins and project managers</h3><p>Create projects, invite people and approve updates.</p></div>
+<div><h3>Site staff</h3><p>Post photos and notes from a phone and update progress.</p></div>
+<div><h3>Clients</h3><p>Follow their own project and nobody else’s.</p></div></div></section>
+<section id="pricing"><h2>Monthly plans</h2><p>Start with 14 days free. Client accounts don’t count towards the staff limit.</p><div class="cols plans">
+<div><h3>Starter</h3><p class="price">₦10,000</p><p>5 staff, including admins<br>3 active projects</p></div>
+<div><h3>Growth</h3><p class="price">₦25,000</p><p>15 staff, including admins<br>10 active projects</p></div>
+<div><h3>Business</h3><p class="price">₦50,000</p><p>40 staff, including admins<br>30 active projects</p></div></div></section>
+<section><h2>Questions</h2>
+<details><summary>Can another company see our projects?</summary><p>No. Each company has its own workspace, and access is checked by role.</p></details>
+<details><summary>What happens if we stop paying?</summary><p>Your workspace becomes read-only. You can still view your records.</p></details>
+<details><summary>How do we pay?</summary><p>By invoice for now. Online payment is not yet available.</p></details>
+<details><summary>Do our clients pay?</summary><p>No. Your company holds the subscription and invites clients.</p></details></section>
+</main><footer><div class="w">© <span id="y"></span> Sitebook</div></footer>
+<script>document.getElementById('y').textContent=new Date().getFullYear();if(/access_token|type=(recovery|signup)/.test(location.hash))location.replace('app.html'+location.hash)</script>
+</body></html>
