@@ -2,46 +2,55 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Sitebook: project updates your clients can follow</title>
 <meta name="description" content="Project management and client portal for architecture, interior design and construction firms in Nigeria.">
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..900&display=swap" rel="stylesheet">
 <style>
-*{box-sizing:border-box}body{margin:0;background:#fff;color:#161616;font:17px/1.6 Archivo,Arial,sans-serif;color-scheme:light}
-.w{max-width:66rem;margin:0 auto;padding:0 1.25rem}a{color:inherit}
-header .w{display:flex;justify-content:space-between;align-items:center;padding-top:1.25rem;padding-bottom:1.25rem}header b{font-size:1.3rem;font-weight:800}
-.btn{display:inline-block;background:#161616;color:#fff;padding:.7rem 1.3rem;text-decoration:none;font-weight:600;border:2px solid #161616}.alt{background:#fff;color:#161616}
-h1{font-size:clamp(2.3rem,6vw,4rem);line-height:1.05;font-weight:800;margin:0 0 1rem;max-width:16ch}h2{font-size:1.8rem;line-height:1.2;margin:0 0 1.5rem}h3{margin:0 0 .25rem;font-size:1.1rem}
-section{padding:3.5rem 0}p{margin:0 0 1rem;max-width:60ch;color:#444}
-.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(15rem,1fr));gap:2rem}
-.sheet{border:2px solid #161616;margin-top:2.5rem}.sheet div{display:grid;grid-template-columns:2fr 1fr 1.5fr;gap:1rem;padding:.8rem 1rem;border-top:1px solid #161616;font-size:.95rem}.sheet div:first-child{border:0;font-weight:800}
-.plans>div{border:2px solid #161616;padding:1.5rem}.price{font-size:2rem;font-weight:800;color:#161616}
-details{border-top:1px solid #161616;padding:1rem 0}summary{font-weight:600;cursor:pointer}footer{border-top:2px solid #161616;padding:2rem 0}
-</style></head><body>
-<header><div class="w"><b>Sitebook</b><a href="app.html">Sign in</a></div></header>
-<main class="w">
-<section><h1>Show clients progress without chasing your site team</h1>
-<p>Sitebook keeps projects, site photos, documents and client updates in one place, for architecture, interior design and construction firms.</p>
-<a class="btn" href="app.html#signup">Start free trial</a> <a class="btn alt" href="#pricing">See prices</a>
-<div class="sheet" role="img" aria-label="Example project list showing stage, progress and approvals">
-<div><span>Example project</span><span>Progress</span><span>Status</span></div>
-<div><span>Duplex, Port Harcourt</span><span>65%</span><span>Update needs approval</span></div>
-<div><span>Office fit-out, Lagos</span><span>30%</span><span>Concept stage</span></div>
-<div><span>Retail block, Owerri</span><span>90%</span><span>Delivery stage</span></div></div></section>
-<section><h2>Stop piecing projects together from chat threads</h2><div class="cols">
-<div><h3>See every project</h3><p>Stages, progress, milestones and overdue work on one dashboard.</p></div>
-<div><h3>Approve before clients see</h3><p>Site photos and notes stay private until a manager approves them.</p></div>
-<div><h3>Keep documents together</h3><p>Choose which files your client can open, and message them on the project.</p></div></div></section>
-<section><h2>One login for each role</h2><div class="cols">
-<div><h3>Admins and project managers</h3><p>Create projects, invite people and approve updates.</p></div>
-<div><h3>Site staff</h3><p>Post photos and notes from a phone and update progress.</p></div>
-<div><h3>Clients</h3><p>Follow their own project and nobody else’s.</p></div></div></section>
-<section id="pricing"><h2>Monthly plans</h2><p>Start with 14 days free. Client accounts don’t count towards the staff limit.</p><div class="cols plans">
-<div><h3>Starter</h3><p class="price">₦10,000</p><p>5 staff, including admins<br>3 active projects</p></div>
-<div><h3>Growth</h3><p class="price">₦25,000</p><p>15 staff, including admins<br>10 active projects</p></div>
-<div><h3>Business</h3><p class="price">₦50,000</p><p>40 staff, including admins<br>30 active projects</p></div></div></section>
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:#fff;color:#141414;font:17px/1.6 Archivo,Arial,sans-serif;color-scheme:light;overflow-x:hidden}
+.w{max-width:70rem;margin:0 auto;padding:0 1.25rem}a{color:inherit}h1,h2,h3{font-stretch:118%;letter-spacing:-.02em;line-height:1.05;margin:0 0 1rem}
+h1{font-size:clamp(2.4rem,7vw,5.4rem);font-weight:900}h2{font-size:clamp(1.8rem,4vw,3rem);font-weight:850}p{margin:0 0 1rem;color:#454545;max-width:56ch}
+nav{display:flex;gap:1.5rem;align-items:center;padding:1.1rem 0}nav b{margin-right:auto;font-size:1.3rem;font-weight:900;font-stretch:120%}
+.btn{display:inline-block;background:#141414;color:#fff;padding:.85rem 1.5rem;border-radius:99px;font-weight:700;text-decoration:none;border:2px solid #141414}.btn.o{background:#d8c6a5;border-color:#d8c6a5;color:#141414}.btn.l{background:none;color:#141414}
+.hero{text-align:center;padding:3.5rem 0 2.5rem}.hero p{margin:0 auto 1.75rem;font-size:1.2rem}
+.stage{background:#d8c6a5 linear-gradient(#fff3 1px,transparent 1px) 0 0/32px 32px;border-radius:28px;padding:2.5rem 1.5rem}
+.stage{background-image:linear-gradient(#fff4 1px,transparent 1px),linear-gradient(90deg,#fff4 1px,transparent 1px)}
+.duo{display:grid;grid-template-columns:repeat(auto-fit,minmax(17rem,1fr));gap:2rem;align-items:center;justify-items:center}
+.pane{background:#fff;border-radius:18px;padding:1.25rem;width:100%;max-width:26rem;box-shadow:0 24px 40px -18px #0007}
+.phone{max-width:18rem;border:10px solid #141414;border-radius:38px;min-height:27rem}
+.pic{height:9rem;border-radius:10px;margin:.75rem 0;background:#e9e4dc;overflow:hidden}.pic svg{width:100%;height:100%}
+.bar{height:10px;background:#eee;border-radius:9px;overflow:hidden;margin:.4rem 0 1rem}.bar i{display:block;height:100%;width:55%;background:#141414;transition:width .8s}
+#ap{width:100%;font:inherit;cursor:pointer}#new{display:none}.sent #new{display:block;animation:in .5s}.sent .bar i{width:65%}.sent #wait{display:none}
+@keyframes in{from{opacity:0;transform:translateY(12px)}}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+section{padding:5rem 0 0}.line{display:grid;grid-template-columns:repeat(auto-fit,minmax(18rem,1fr));gap:1rem 3rem;border-top:3px solid #141414;padding:1.75rem 0}.line h3{font-size:1.5rem}
+.dark{background:#141414;color:#fff;border-radius:28px;padding:3rem 1.5rem;margin-top:5rem}.dark p{color:#ccc}
+.plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(15rem,1fr));gap:1rem;margin-top:2rem}.plans div{border:1px solid #555;border-radius:18px;padding:1.75rem}.plans .best{background:#d8c6a5;color:#141414;border-color:#d8c6a5}.best p{color:#141414}
+.price{font-size:2.8rem;font-weight:900;font-stretch:115%;line-height:1;margin:.5rem 0 1rem}.plans .price{color:inherit}.plans .btn{background:#fff;color:#141414;border-color:#fff}
+details{border-top:1px solid #141414;padding:1.1rem 0}summary{font-weight:700;cursor:pointer}footer{padding:3rem 0 2rem}
+</style></head><body><div class="w">
+<nav><b>Sitebook</b><a href="#pricing">Pricing</a><a href="app.html">Sign in</a></nav>
+<header class="hero"><h1>Approve it on site.<br>Your client sees it.</h1><p>Project updates, photos and documents for architecture, interior design and construction firms. Try the approval below.</p>
+<a class="btn o" href="app.html#signup">Start 14-day free trial</a> <a class="btn l" href="#how">How it works</a></header>
+<div class="stage"><div class="duo" id="demo">
+<div class="pane"><b>Waiting for your approval</b><div class="pic"><svg viewBox="0 0 200 100" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path fill="#c9bfae" d="M0 82h200v18H0z"/><path fill="#8f7a5c" d="M30 42h90v40H30z"/><path stroke="#d8c6a5" fill="none" d="M30 52h90M30 62h90M30 72h90M45 42v10M75 42v10M105 42v10M60 52v10M90 52v10M45 62v10M75 62v10M105 62v10"/><path fill="#e9e4dc" d="M48 54h20v28H48zM84 54h24v16H84z"/><path stroke="#141414" stroke-width="2" fill="none" d="M150 82V14h-60M150 14l18 14M104 14v18"/></svg></div>
+<p>Duplex, Port Harcourt. Ground floor blockwork complete.</p><button class="btn o" id="ap">Approve update</button></div>
+<div class="pane phone" aria-live="polite"><b>Your client’s phone</b><p style="margin:.75rem 0 0">Duplex progress <b id="pc">55%</b></p><div class="bar"><i></i></div>
+<p id="wait">No new updates yet.</p><div id="new"><b>New today</b><div class="pic" id="copy"></div><p>Ground floor blockwork complete.</p></div></div></div></div>
+<section id="how"><h2>Stop chasing updates across chat threads</h2>
+<div class="line"><h3>Your site team posts</h3><p>Photos and a short note from a phone. Stage, progress and milestones stay on one record.</p></div>
+<div class="line"><h3>Your manager decides</h3><p>Nothing reaches the client until it is approved. Documents stay private unless you share them.</p></div>
+<div class="line"><h3>Your client follows along</h3><p>They sign in, see their own project and send messages there. Client accounts are not counted in your plan.</p></div></section>
+<section class="dark" id="pricing"><h2>One price for your whole firm</h2><p>Every plan starts with 14 days free. Limits include admins and staff.</p><div class="plans">
+<div><h3>Starter</h3><p class="price">₦10,000</p><p>per month<br>5 staff, 3 active projects</p><a class="btn" href="app.html#signup">Start free</a></div>
+<div class="best"><h3>Growth</h3><p class="price">₦25,000</p><p>per month<br>15 staff, 10 active projects</p><a class="btn" href="app.html#signup">Start free</a></div>
+<div><h3>Business</h3><p class="price">₦50,000</p><p>per month<br>40 staff, 30 active projects</p><a class="btn" href="app.html#signup">Start free</a></div></div></section>
 <section><h2>Questions</h2>
 <details><summary>Can another company see our projects?</summary><p>No. Each company has its own workspace, and access is checked by role.</p></details>
 <details><summary>What happens if we stop paying?</summary><p>Your workspace becomes read-only. You can still view your records.</p></details>
 <details><summary>How do we pay?</summary><p>By invoice for now. Online payment is not yet available.</p></details>
 <details><summary>Do our clients pay?</summary><p>No. Your company holds the subscription and invites clients.</p></details></section>
-</main><footer><div class="w">© <span id="y"></span> Sitebook</div></footer>
-<script>document.getElementById('y').textContent=new Date().getFullYear();if(/access_token|type=(recovery|signup)/.test(location.hash))location.replace('app.html'+location.hash)</script>
-</body></html>
+<footer>© <span id="y"></span> Sitebook</footer></div>
+<script>
+document.getElementById('y').textContent=new Date().getFullYear();
+document.getElementById('copy').innerHTML=document.querySelector('.pic').innerHTML;
+const ap=document.getElementById('ap');
+ap.onclick=()=>{const on=document.getElementById('demo').classList.toggle('sent');document.getElementById('pc').textContent=on?'65%':'55%';ap.textContent=on?'Approved. Reset demo':'Approve update'};
+if(/access_token|type=(recovery|signup)/.test(location.hash))location.replace('app.html'+location.hash)
+</script></body></html>
