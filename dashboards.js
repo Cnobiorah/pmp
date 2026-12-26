@@ -13,24 +13,53 @@ async function platform(box){
   $$('form',box).forEach(f=>form(f,async e=>{if(!confirm('Record a payment for this company?'))return say();ok(await sb.rpc('platform_set',{c:f.dataset.c,p:e.plan.value,d:30}));say('Recorded.');await platform(box)}));
 }
 
+let view='projects';
+const day=d=>d?new Date(d+'T00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}):'Not set';
 async function dashboard(m,box){
   const c=m.companies.id, admin=m.role==='admin', client=m.role==='client';
   const me=ok(await sb.from('memberships').select('can_approve').eq('company_id',c).eq('user_id',user.id).single());
-  const manager=admin||(!client&&me.can_approve);
+  const manager=admin||(!client&&me.can_approve), today=new Date().toISOString().slice(0,10);
   const projects=ok(await sb.from('projects').select('*').eq('company_id',c).order('created_at',{ascending:false}));
-  const waiting=manager?ok(await sb.from('updates').select('project_id').eq('company_id',c).eq('status','pending')):[];
-  const late=client?[]:ok(await sb.from('milestones').select('id').eq('company_id',c).neq('status','done').lt('due_date',new Date().toISOString().slice(0,10)));
-  const title=admin?'Company admin':manager?'Project manager':client?'Your projects':'Staff';
-  box.innerHTML=`<h2>${title} dashboard</h2>
-    <p>${projects.filter(p=>p.status!=='completed').length} active projects${manager?`, ${waiting.length} updates to approve`:''}${client?'':`, ${late.length} overdue milestones`}</p>
-    ${projects.map(p=>`<button class="row" data-p="${p.id}"><b>${esc(p.name)}</b><span>${esc(p.stage)}, ${p.progress}%${waiting.some(w=>w.project_id===p.id)?', needs approval':''}</span><progress max="100" value="${p.progress}"></progress></button>`).join('')||'<p>No projects yet.</p>'}
-    ${manager?`<form id="np">${field('New project','name','text','required')}${field('Location','loc')}<button>Create project</button></form>`:''}
-    <div id="detail"></div>${admin?'<div id="team"></div>':''}`;
-  const again=()=>dashboard(m,box);
-  const open=id=>run(()=>project(m,projects.find(p=>p.id===id),manager,$('#detail',box),async()=>{await again();await open(id)}));
-  $$('[data-p]',box).forEach(b=>b.onclick=()=>open(b.dataset.p));
-  if(manager)form($('#np',box),async e=>{ok(await sb.rpc('create_project',{c,p_name:e.name.value.trim(),p_location:e.loc.value.trim()}));say('Project created.');await again()});
-  if(admin)await team(c,projects,$('#team',box));
+  const waiting=manager?ok(await sb.from('updates').select('*').eq('company_id',c).eq('status','pending').order('created_at')):[];
+  const late=client?[]:ok(await sb.from('milestones').select('project_id').eq('company_id',c).neq('status','done').lt('due_date',today));
+  const isLate=p=>p.status!=='completed'&&((p.expected_end&&p.expected_end<today)||late.some(x=>x.project_id===p.id));
+  const state=p=>p.status==='completed'?['done','Done']:isLate(p)?['late','Overdue']:waiting.some(w=>w.project_id===p.id)?['wait','Waiting approval']:['on','Active'];
+  const tabs=['projects',...(manager?['approvals']:[]),'documents',...(admin?['team']:[]),'settings'];
+  if(!tabs.includes(view))view='projects';
+  const role=admin?'Company admin':manager?'Project manager':client?'Client':'Staff';
+  box.innerHTML=`<div class="shell"><nav class="side" aria-label="Dashboard"><small>${role}</small>${tabs.map(t=>`<button data-tab="${t}" ${t===view?'aria-current="page"':''}>${t[0].toUpperCase()+t.slice(1)}${t==='approvals'&&waiting.length?` (${waiting.length})`:''}</button>`).join('')}</nav><div class="panel"></div></div>`;
+  const panel=$('.panel',box), again=()=>dashboard(m,box);
+  $$('[data-tab]',box).forEach(b=>b.onclick=()=>run(async()=>{view=b.dataset.tab;await again()}));
+  if(view==='settings'){panel.append(window.settingsPanel);window.settingsPanel.hidden=false;return}
+  if(view==='team')return team(c,projects,panel);
+  if(view==='documents'){
+    const docs=ok(await sb.from('documents').select('*').eq('company_id',c).order('created_at',{ascending:false})), urls={};
+    if(docs.length)ok(await sb.storage.from('progress').createSignedUrls(docs.map(d=>d.path),3600)).forEach(x=>urls[x.path]=x.signedUrl);
+    panel.innerHTML=`<h2>Documents</h2>${docs.map(d=>`<div class="row"><a href="${esc(urls[d.path])}" target="_blank" rel="noopener">${esc(d.title)}</a><span>${esc(projects.find(p=>p.id===d.project_id)?.name)}</span></div>`).join('')||'<p>No documents yet. Upload one from inside a project.</p>'}`;return;
+  }
+  if(view==='approvals'){
+    const paths=waiting.flatMap(u=>u.media.map(x=>x.path)), urls={};
+    if(paths.length)ok(await sb.storage.from('progress').createSignedUrls(paths,3600)).forEach(x=>urls[x.path]=x.signedUrl);
+    panel.innerHTML=`<h2>Waiting for approval</h2>${waiting.map(u=>`<div class="row"><b>${esc(projects.find(p=>p.id===u.project_id)?.name)}</b><span>${esc(u.author_name)}: ${esc(u.note)}</span>${u.media.map(x=>`<img alt="Site photo" src="${esc(urls[x.path])}">`).join('')}<p><button data-id="${u.id}" data-v="published">Approve</button> <button class="link" data-id="${u.id}" data-v="rejected">Reject</button></p></div>`).join('')||'<p>Nothing is waiting.</p>'}`;
+    $$('[data-id]',panel).forEach(b=>b.onclick=()=>run(async()=>{ok(await sb.from('updates').update({status:b.dataset.v}).eq('id',b.dataset.id));await again()}));return;
+  }
+  const card=(n,t,k)=>`<div class="stat ${k}"><b>${n}</b>${t}</div>`;
+  panel.innerHTML=`<div class="head"><h2>Projects</h2>${manager?'<button id="add" aria-expanded="false">New project</button>':''}</div>${manager?`<form id="np" class="new" hidden>${field('Project name','name','text','required')}${field('Location','loc')}${admin?field('Due date','due','date'):''}<button>Create project</button></form>`:''}<div class="stats">${card(projects.filter(p=>p.status!=='completed').length,'Active','')}${manager?card(waiting.length,'To approve','wait'):''}${card(projects.filter(isLate).length,'Overdue','late')}${card(projects.filter(p=>p.status==='completed').length,'Done','done')}</div>
+    ${projects.length?`<div class="scroll"><table><thead><tr><th>Project</th><th>Status</th><th>Stage</th><th>Progress</th><th>Due</th></tr></thead><tbody>${projects.map(p=>{const[k,t]=state(p);return `<tr><td><button class="link" data-p="${p.id}">${esc(p.name)}</button></td><td><span class="tag ${k}">${t}</span></td><td>${esc(p.stage)}</td><td><progress max="100" value="${p.progress}"></progress> ${p.progress}%</td><td>${day(p.expected_end)}</td></tr>`}).join('')}</tbody></table></div>`:'<p>No projects yet.</p>'}
+    <div id="due"></div><div id="detail"></div>`;
+  const open=id=>run(async()=>{
+    const p=projects.find(x=>x.id===id), refresh=async()=>{await again();await open(id)};
+    await project(m,p,manager,$('#detail',box),refresh);
+    if(!admin)return;
+    $('#due',box).innerHTML=`<form class="new">${field('Due date for '+esc(p.name),'due','date',`value="${p.expected_end||''}"`)}${pick('Status','status',[['active','Active'],['completed','Completed']],p.status)}<button>Save</button></form>`;
+    form($('#due form',box),async e=>{ok(await sb.from('projects').update({expected_end:e.due.value||null,status:e.status.value}).eq('id',id));await refresh()});
+  });
+  $$('[data-p]',panel).forEach(b=>b.onclick=()=>open(b.dataset.p));
+  if(manager)$('#add',box).onclick=e=>{const f=$('#np',box);f.hidden=!f.hidden;e.target.setAttribute('aria-expanded',!f.hidden);if(!f.hidden)f.elements.name.focus()};
+  if(manager)form($('#np',box),async e=>{
+    const id=ok(await sb.rpc('create_project',{c,p_name:e.name.value.trim(),p_location:e.loc.value.trim()}));
+    if(e.due?.value)ok(await sb.from('projects').update({expected_end:e.due.value}).eq('id',id));
+    say('Project created.');await again()});
 }
 
 async function team(c,projects,box){
@@ -62,7 +91,7 @@ async function project(m,p,manager,box,again){
   box.innerHTML=`<h2>${esc(p.name)}</h2><p>${esc(p.location)}. ${esc(p.stage)}, ${p.progress}% complete.</p>
   ${team?`<form id="st">${pick('Stage','stage',same(STAGES),p.stage)}${field('Progress %','progress','number',`min="0" max="100" value="${p.progress}"`)}<button>Save progress</button></form>`:''}
   ${staff.length?`<h2>Assigned staff</h2>${staff.map(s=>`<label class="inline"><input type="checkbox" data-s="${s.user_id}" ${assigned.includes(s.user_id)?'checked':''}> ${esc(s.profiles?.full_name)}</label>`).join('')}`:''}
-  <h2>Milestones</h2>${miles.map(x=>`<div class="row"><b>${esc(x.title)}</b><span>${esc(x.due_date||'No date')}, ${esc(x.status)}</span>${team&&x.status!=='done'?`<button class="link" data-done="${x.id}">Mark done</button>`:''}</div>`).join('')||'<p>None yet.</p>'}
+  <h2>Milestones</h2>${miles.map(x=>`<div class="row"><b>${esc(x.title)}</b><span>${day(x.due_date)}, ${esc(x.status)}</span>${team&&x.status!=='done'?`<button class="link" data-done="${x.id}">Mark done</button>`:''}</div>`).join('')||'<p>None yet.</p>'}
   ${team?`<form id="ms">${field('Milestone','title','text','required')}${field('Due','due','date')}<button>Add milestone</button></form>`:''}
   <h2>Site updates</h2>${ups.reverse().map(u=>`<div class="row"><b>${esc(u.author_name)}, ${new Date(u.created_at).toLocaleDateString()}</b><span>${esc(u.note)}</span>${u.media.map(x=>`<img alt="Site photo" src="${esc(urls[x.path])}">`).join('')}
     ${team?`<span>Status: ${esc(u.status)}</span>`:''}${manager&&u.status==='pending'?`<p><button data-u="${u.id}" data-v="published">Approve</button> <button class="link" data-u="${u.id}" data-v="rejected">Reject</button></p>`:''}</div>`).join('')||'<p>No updates yet.</p>'}

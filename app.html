@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sitebook</title>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Project Portal</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#fff;--card:#fff;--ink:#161616;--mute:#555;--line:#161616;--go:#161616;--on:#fff;color-scheme:light}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,Arial,sans-serif}
-main{max-width:44rem;margin:0 auto;padding:3rem 1.25rem}h1{font-weight:800;font-size:2rem;line-height:1.15;margin:0 0 1.5rem}h2{font-size:1.1rem;margin:2.5rem 0 .75rem}
+:root{--bg:#f1ece2;--card:#fff;--ink:#161616;--mute:#555;--line:#c9bfab;--go:#161616;--on:#fff;color-scheme:light}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,Arial,sans-serif}
+main{max-width:44rem;margin:0 auto;padding:3rem 1.25rem}h1{font-weight:700;font-size:2rem;line-height:1.15;margin:0 0 1.5rem}h2{font-size:1.1rem;margin:2.5rem 0 .75rem}
 p{color:var(--mute)}label{display:block;font-weight:600;margin-bottom:1rem}
 input{display:block;width:100%;margin-top:.3rem;padding:.7rem;font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:3px}
 button{font:inherit;font-weight:600;cursor:pointer;background:var(--go);color:var(--on);border:0;border-radius:3px;padding:.75rem 1.25rem}
@@ -14,12 +14,27 @@ button.link{background:none;color:var(--ink);text-decoration:underline;padding:.
 select{display:block;width:100%;margin-top:.3rem;padding:.7rem;font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line)}
 .inline{font-weight:400}.inline input{display:inline;width:auto}.row{display:block;width:100%;text-align:left;background:var(--card);color:var(--ink);border:1px solid var(--line);padding:1rem;margin:0 0 .6rem}
 .row>b,.row>span,.row>progress{display:block}.row img{max-width:100%;margin-top:.5rem}progress{width:100%}a{color:var(--ink)}
+body{font-variant-numeric:tabular-nums}.block{border:1px solid var(--line);background:var(--card)}.block>div:first-child{background:#d8c6a5}progress{accent-color:#161616}
+.row{font-weight:400}.row>b{font-weight:600}
+:root{--bg:#fff;--line:#d8c6a5;--go:#d8c6a5;--on:#161616}progress{accent-color:#a8916a}
+:root{--bg:#fff;--line:#e3e3e3;--go:#7a5c2e;--on:#fff}main:has(.shell){max-width:74rem;padding-top:1.5rem}
+.block{border-color:#d8c6a5}.block>div:first-child{background:#f4eee2}progress{accent-color:#7a5c2e}button.link{color:#7a5c2e}
+.shell{display:grid;grid-template-columns:12rem minmax(0,1fr);gap:2rem;margin-top:1.5rem}.side{display:flex;flex-direction:column;gap:.25rem;align-self:start}
+.side button{text-align:left;background:none;color:#161616;font-weight:400}.side button[aria-current]{background:#f4eee2;font-weight:700}.panel h2{margin-top:0}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(8rem,1fr));gap:.75rem;margin-bottom:1.5rem}.stat{border:1px solid #e3e3e3;border-top:4px solid #7a5c2e;border-radius:4px;padding:.75rem 1rem}.stat b{display:block;font-size:1.8rem}
+.stat.wait{border-top-color:#b7791f}.stat.late{border-top-color:#b42318}.stat.done{border-top-color:#1f7a45}
+.scroll{overflow-x:auto}table{width:100%;min-width:34rem;border-collapse:collapse;font-size:.95rem}th,td{text-align:left;padding:.6rem .5rem;border-bottom:1px solid #e3e3e3}td button.link{padding:0;margin:0}td progress{width:5rem}
+.tag{display:inline-block;padding:.1rem .6rem;border-radius:99px;white-space:nowrap;background:#eee}.tag.wait{background:#fdf0d2;color:#7a4b00}.tag.late{background:#fde5e3;color:#9b1c12}.tag.done{background:#e0f2e7;color:#17603a}
+form.new{margin-top:1.5rem;max-width:30rem}
+@media(max-width:44rem){.shell{grid-template-columns:minmax(0,1fr)}.side{flex-direction:row;overflow-x:auto}.side small{display:none}}
+.bar{display:flex;flex-wrap:wrap;gap:.25rem 1rem;align-items:center;padding:.5rem 0;border-bottom:2px solid #d8c6a5}.bar img{max-height:32px;max-width:120px}.bar b{font-size:1.15rem}.bar small{margin-right:auto;background:#f4eee2;border-radius:99px;padding:.1rem .7rem}.bar button{margin:0;padding:.4rem 0}
+.head{display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem}.head h2{margin:0}[hidden]{display:none!important}
 </style></head><body><main><div id="app">Loading…</div><p id="msg" role="status"></p></main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="dashboards.js"></script>
 <script>
 // Fill in from Supabase > Project Settings > API. Never put the service_role or secret key here.
-const SUPABASE_URL = 'https://pqcjzohcityehtmrztxn.supabase.co', SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBxY2p6b2hjaXR5ZWh0bXJ6dHhuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgyNzM2NzksImV4cCI6MjExMzg0OTY3OX0.YogAp9CQBe4bl9b1kZlgaW2RFyM8hWEuKWPP5Z-7TV4', NAME = 'Sitebook';
+const SUPABASE_URL = 'https://pqcjzohcityehtmrztxn.supabase.co', SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBxY2p6b2hjaXR5ZWh0bXJ6dHhuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgyNzM2NzksImV4cCI6MjExMzg0OTY3OX0.YogAp9CQBe4bl9b1kZlgaW2RFyM8hWEuKWPP5Z-7TV4', NAME = 'Project Portal';
 const app = document.getElementById('app'), msg = document.getElementById('msg');
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
 const say = t => msg.textContent = t || '';
@@ -76,18 +91,18 @@ async function home(pick) {
   if (m) {
     const c = m.companies, s = c.subscriptions;
     const days = s ? Math.ceil((new Date(s.paid_until) - Date.now()) / 864e5) : 0;
-    const plan = !s ? '' : days <= 0 || s.status === 'cancelled' ? 'Subscription ended. Your records are read-only.'
+    const plan = !s ? '' : s.plan_id === 'free' || days <= 0 || s.status === 'cancelled' ? 'Free plan: 2 staff, 1 active project'
       : `${s.plan_id[0].toUpperCase() + s.plan_id.slice(1)} plan, ${s.status === 'trialing' ? 'free trial' : 'paid'}, ${days} day${days === 1 ? '' : 's'} left`;
-    top = `<div class="block"><div>${c.logo_path ? `<img alt="" src="${esc(sb.storage.from('logos').getPublicUrl(c.logo_path).data.publicUrl)}">` : ''}<h1 style="margin:0">${esc(c.name)}</h1></div>
-      <div>You are signed in as ${m.role === 'admin' ? 'an admin' : m.role === 'staff' ? 'staff' : 'a client'}</div>${plan ? `<div>${plan}</div>` : ''}</div>
-      ${mine.length > 1 ? '<p>' + mine.map(x => `<button class="link" data-c="${x.companies.id}">${esc(x.companies.name)}</button>`).join('') + '</p>' : ''}
-      ${m.role === 'admin' ? '<h2>Company logo</h2><input type="file" id="logo" accept="image/png,image/jpeg,image/webp" aria-label="Company logo">' : ''}`;
+    top = `<header class="bar">${c.logo_path ? `<img alt="" src="${esc(sb.storage.from('logos').getPublicUrl(c.logo_path).data.publicUrl)}">` : ''}<b>${esc(c.name)}</b>
+      <small>${plan}</small>${mine.length > 1 ? mine.map(x => `<button class="link" data-c="${x.companies.id}">${esc(x.companies.name)}</button>`).join('') : ''}<button class="link" id="out">Sign out</button></header>`;
   }
   const manages = mine.some(x => x.role === 'admin');
-  app.innerHTML = `${top}<div id="dash"></div><div id="platform"></div>
-    ${manages ? '' : `<h2>Create your company</h2><p>Starts a 14-day free trial.</p><form id="new">${field('Company name', 'name', 'text', 'required maxlength="80"')}${field('Logo (optional)', 'logo', 'file', 'accept="image/png,image/jpeg,image/webp"')}<button>Create company</button></form>`}
-    <h2>Join with an invite code</h2><form id="join">${field('Invite code', 'code', 'text', 'required autocomplete="off"')}<button>Join company</button></form>
-    <button class="link" id="out">Sign out</button>`;
+  const join = `<h2>Join with an invite code</h2><form id="join">${field('Invite code', 'code', 'text', 'required autocomplete="off"')}<button>Join company</button></form>`;
+  const create = manages ? '' : `<h2>Create your company</h2><p>Free to start: 2 staff and 1 active project.</p><form id="new">${field('Company name', 'name', 'text', 'required maxlength="80"')}${field('Logo (optional)', 'logo', 'file', 'accept="image/png,image/jpeg,image/webp"')}<button>Create company</button></form>`;
+  app.innerHTML = m
+    ? `${top}<div id="dash"></div><div id="platform"></div><div id="settings" hidden><h2>Settings</h2>${m.role === 'admin' ? '<label>Company logo<input type="file" id="logo" accept="image/png,image/jpeg,image/webp"></label>' : ''}${create}${join}</div>`
+    : `${top}${create}${join}<div id="platform"></div><button class="link" id="out">Sign out</button>`;
+  window.settingsPanel = document.getElementById('settings');
   platform(document.getElementById('platform'));
   if (m) dashboard(m, document.getElementById('dash')).catch(x => say(x.message));
   app.querySelectorAll('[data-c]').forEach(b => b.onclick = () => home(b.dataset.c));
